@@ -53,7 +53,6 @@ input[type=radio],input[type=checkbox]{accent-color:var(--ac)}
 @media (min-width:1000px){#nav{max-width:1320px}body.wv #app,body.wv #hd .in{max-width:1320px}
 .vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,460px);gap:16px;align-items:start}
 .vr{position:sticky;top:12px}}
-.ckp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;max-width:380px}
 @page{size:80mm auto;margin:2mm}
 @media print{#hd,#app,#nav,.noprint{display:none!important}#modal .ov{position:static;background:none;padding:0}#modal .box{display:block;box-shadow:none;max-width:80mm;max-height:none;overflow:visible;padding:0 0 32mm}#modal .mb{overflow:visible;max-height:none}}
 </style></head><body>
@@ -340,8 +339,8 @@ ln(D);add([27,97,0]);['Plazo de 30 días naturales. Sin intereses ni cargos ocul
 add([10,10,10],[29,86,66,0]);return b}
 try{navigator.usb&&navigator.usb.addEventListener('connect',()=>prAuto());navigator.usb&&navigator.usb.addEventListener('disconnect',()=>{PR=null;render()})}catch(e){}
 prAuto();
-function cashAsk(total,cb){setTimeout(()=>{
-modal('Pago en efectivo','<p>Total a cobrar: <b class="tot">'+money(total)+'</b></p><label class="mut">Efectivo recibido</label><input type="text" id="rcv" inputmode="decimal" autocomplete="off" placeholder="¿Con cuánto paga?" oninput="this.value=this.value.replace(/[^0-9.]/g,\'\');rcvUp('+total+')" onkeydown="if(event.key==\'Enter\')$(\'#mok\').click()" style="font-size:22px;font-weight:700">'+ckpad(total)+'<div id="chg" class="tot mut">Cambio: —</div>','Cobrar',()=>{const r=parseFloat($('#rcv').value);if(!(r>=total)){alert('El efectivo recibido no alcanza para el total');return false}toast('Cambio: '+money(r2(r-total)));setTimeout(()=>cb(r2(r)),0)})},0)}
+function cashAsk(total,cb){setTimeout(()=>{const q=[20,50,100,200,500,1000,2000].filter(x=>x>=total).slice(0,4);
+modal('Pago en efectivo','<p>Total a cobrar: <b class="tot">'+money(total)+'</b></p><label class="mut">Efectivo recibido</label><input type="number" id="rcv" inputmode="decimal" step="0.01" placeholder="¿Con cuánto paga?" oninput="rcvUp('+total+')" onkeydown="if(event.key==\'Enter\')$(\'#mok\').click()"><div class="row" style="margin:8px 0"><button class="s sm" onclick="rcvSet('+total+','+total+')">Exacto</button>'+q.map(x=>'<button class="s sm" onclick="rcvSet('+x+','+total+')">$'+x+'</button>').join('')+'</div><div id="chg" class="tot mut">Cambio: —</div>','Cobrar',()=>{const r=parseFloat($('#rcv').value);if(!(r>=total)){alert('El efectivo recibido no alcanza para el total');return false}toast('Cambio: '+money(r2(r-total)));setTimeout(()=>cb(r2(r)),0)})},0)}
 /* ===== Mensajes por WhatsApp ===== */
 const WA_DEF={pts:'Hola {nombre} 💅 Te recordamos que tienes {puntos} puntos (${pesos}) en LULA Beauty Box y vencen el {vence}. Úsalos como pago en tu próxima compra. ¡Te esperamos!\n\nSi ya no quieres recibir avisos, responde BAJA.',gen:'Hola {nombre} 💅 \n\nSi ya no quieres recibir avisos, responde BAJA.'};
 let WF='all',WP=false,WQ='';
@@ -493,9 +492,6 @@ function mailH(i){const h=S.held[i];if(!h)return;mailAsk(h.cart.cust,to=>{const 
 
 function kpad(id,enter){const b=(l,js,c)=>'<button type="button" class="'+(c||'s')+'" style="font-size:22px;padding:14px 0" onmousedown="event.preventDefault()" onclick="'+js+'">'+l+'</button>';
 return'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;max-width:260px">'+[1,2,3,4,5,6,7,8,9].map(n=>b(n,'kp(\''+id+'\',\''+n+'\')')).join('')+b('←','kp(\''+id+'\',\'<\')')+b(0,'kp(\''+id+'\',\'0\')')+b('Enter',enter.replace(/"/g,'&quot;'),'')+'</div>'}
-function ckpad(t){const b=(l,d,c,st)=>'<button type="button" class="'+(c||'s')+'" style="font-size:22px;padding:14px 0;margin:0'+(st||'')+'" onmousedown="event.preventDefault()" onclick="ckp(\''+d+'\','+t+')">'+l+'</button>';
-return'<div class="ckp">'+b(7,7)+b(8,8)+b(9,9)+b('←','<','d')+b(4,4)+b(5,5)+b(6,6)+b('C','C','d')+b(1,1)+b(2,2)+b(3,3)+b('00','00')+b(0,0)+b('.','.')+b('Exacto','=','',';grid-column:span 2;font-size:18px')+'</div>'}
-function ckp(d,t){const e=$('#rcv');if(!e)return;let v=e.value;if(d=='<')v=v.slice(0,-1);else if(d=='C')v='';else if(d=='=')v=String(t);else if(d=='.'){if(!v.includes('.'))v=(v||'0')+'.'}else{if(/\.\d\d$/.test(v))return;v=(v=='0'?'':v)+d}e.value=v;rcvUp(t)}
 function kp(id,d){const e=document.getElementById(id);if(!e)return;e.value=d=='<'?e.value.slice(0,-1):e.value+d}
 
 const expEnd=()=>{const d=new Date();return d.getMonth()<6?new Date(d.getFullYear(),5,30,23,59,59):new Date(d.getFullYear(),11,31,23,59,59)};
